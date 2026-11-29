@@ -16,7 +16,7 @@ namespace PeachWallet.Database
     {
         private readonly SQLiteAsyncConnection _connection;
         public SQLiteAsyncConnection Connection => _connection;
-        private const int CurrentDbVersion = 2;
+        private const int CurrentDbVersion = 3;
 
         private bool _initialized;
         private readonly SemaphoreSlim _initSemaphore = new(1, 1);
@@ -82,6 +82,8 @@ namespace PeachWallet.Database
 
         private async Task MigrateDatabase(int oldVersion)
         {
+            if(oldVersion <= 2)
+                await _connection.CreateTableAsync<Notes>();
         }
 
         private async Task CreateSchema()
@@ -90,6 +92,7 @@ namespace PeachWallet.Database
             await _connection.CreateTableAsync<ContaBancaria>();
             await _connection.CreateTableAsync<LancamentoRecorrente>();
             await _connection.CreateTableAsync<SaldoMes>();
+            await _connection.CreateTableAsync<Notes>();
         }
 
         public async Task<T> GetAsync<T>(Expression<Func<T, bool>> predicate = null) where T : new()
