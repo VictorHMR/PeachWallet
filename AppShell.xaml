@@ -7,6 +7,7 @@
     xmlns:views="clr-namespace:PeachWallet.View"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:fa="clr-namespace:UraniumUI.Icons.FontAwesome;assembly=UraniumUI.Icons.FontAwesome"
+    xmlns:fa2="clr-namespace:UraniumUI.Icons.FontAwesome;assembly=UraniumUI.Icons.FontAwesome"
     Shell.BackgroundColor="{StaticResource MidnightBlue}">
 
     <Shell.Behaviors>
@@ -23,18 +24,10 @@
     </Shell.Resources>
     <Shell.ToolbarItems>
         <ToolbarItem
-        Order="Primary"
-        Priority="0"
-        Clicked="OnSettingsClicked">
-
-            <ToolbarItem.IconImageSource>
-                <FontImageSource
-                FontFamily="FASolid"
-                Glyph="{x:Static fa:Solid.Gear}"
-                Color="White"
-                Size="22"/>
-            </ToolbarItem.IconImageSource>
-
+            x:Name="ActionToolbarItem"
+            Order="Primary"
+            Priority="0"
+            Clicked="OnActionClicked">
         </ToolbarItem>
     </Shell.ToolbarItems>
     <Tab Title="Lançamentos" Style="{StaticResource TabStyle}" Icon="{FontImageSource FontFamily=FASolid, Glyph={x:Static fa:Solid.MoneyBill}}">
@@ -48,5 +41,8 @@
     </Tab>
     <Tab Title="Relatório" Style="{StaticResource TabStyle}" Icon="{FontImageSource FontFamily=FASolid, Glyph={x:Static fa:Solid.MoneyBill1Wave}}">
         <ShellContent ContentTemplate="{DataTemplate views:RelatorioAnualPage}" />
+    </Tab>
+    <Tab Title="Notas" Style="{StaticResource TabStyle}" Icon="{FontImageSource FontFamily=FASolid, Glyph={x:Static fa:Solid.NoteSticky}}">
+        <ShellContent ContentTemplate="{DataTemplate views:ListNotesPage}" />
     </Tab>
 </Shell>

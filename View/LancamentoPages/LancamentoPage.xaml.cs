@@ -18,6 +18,7 @@ public partial class LancamentoPage : ContentPage
 		InitializeComponent();
         _viewModel = new LancamentoVM(connection, liquidacaoService);
         BindingContext = _viewModel;
+
     }
 
     protected override async void OnAppearing()
