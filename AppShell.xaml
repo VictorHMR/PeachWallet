@@ -21,6 +21,22 @@
         </Style>
 
     </Shell.Resources>
+    <Shell.ToolbarItems>
+        <ToolbarItem
+        Order="Primary"
+        Priority="0"
+        Clicked="OnSettingsClicked">
+
+            <ToolbarItem.IconImageSource>
+                <FontImageSource
+                FontFamily="FASolid"
+                Glyph="{x:Static fa:Solid.Gear}"
+                Color="White"
+                Size="22"/>
+            </ToolbarItem.IconImageSource>
+
+        </ToolbarItem>
+    </Shell.ToolbarItems>
     <Tab Title="Lançamentos" Style="{StaticResource TabStyle}" Icon="{FontImageSource FontFamily=FASolid, Glyph={x:Static fa:Solid.MoneyBill}}">
         <ShellContent ContentTemplate="{DataTemplate views:LancamentoPage}" />
     </Tab>
@@ -32,8 +48,5 @@
     </Tab>
     <Tab Title="Relatório" Style="{StaticResource TabStyle}" Icon="{FontImageSource FontFamily=FASolid, Glyph={x:Static fa:Solid.MoneyBill1Wave}}">
         <ShellContent ContentTemplate="{DataTemplate views:RelatorioAnualPage}" />
-    </Tab>
-    <Tab Title="Configurações" Style="{StaticResource TabStyle}" Icon="{FontImageSource FontFamily=FASolid, Glyph={x:Static fa:Solid.Gear}}">
-        <ShellContent ContentTemplate="{DataTemplate views:ConfigsPage}" />
     </Tab>
 </Shell>

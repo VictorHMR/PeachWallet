@@ -5,7 +5,8 @@
              xmlns:fa="clr-namespace:UraniumUI.Icons.FontAwesome;assembly=UraniumUI.Icons.FontAwesome"
              xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
              x:Class="PeachWallet.View.ConfigsPage"
-             Title="Configurações">
+             Title="Configurações"
+             Shell.TabBarIsVisible="False">
 
     <ScrollView VerticalOptions="Start" Padding="15, 0" >
         <Grid RowSpacing="5" RowDefinitions="Auto, Auto, Auto">
