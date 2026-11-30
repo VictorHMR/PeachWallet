@@ -13,8 +13,19 @@
     <title>PeachWallet Editor</title>
 
     <style>
+        @font-face {
+            font-family: "ABeeZee";
+            src: url("fonts/ABeeZee-Regular.ttf") format("truetype");
+        }
         * {
             box-sizing: border-box;
+        }
+        html,
+        body,
+        #editor,
+        .ql-editor,
+        .ql-toolbar {
+            font-family: "ABeeZee", sans-serif;
         }
 
         html, body {
@@ -23,7 +34,6 @@
             height: 100%;
             overflow: hidden;
             background: #715D66;
-            font-family: Arial, sans-serif;
         }
 
         #editor-container {
@@ -119,12 +129,12 @@
             bottom: 0;
             left: 0;
             right: 0;
-            height: 90px;
+            height: 65px; /* Antes: 90px */
             display: flex;
             align-items: center;
             justify-content: space-around;
-            padding: 15px;
-            background: #262324;
+            padding: 5px 10px;
+            background-color: #262324;
             border: none;
         }
 
@@ -135,12 +145,13 @@
             justify-content: space-around;
             border: none;
             background-color: black;
+            margin:0 auto;
         }
 
             #toolbar button {
-                width: 42px;
-                height: 45px;
-                padding: 8px;
+                width: 32px;
+                height: 35px;
+                padding: 3px;
             }
 
             #toolbar .ql-stroke {
@@ -168,7 +179,7 @@
             }
             #note-title {
                 width: 100%;
-                padding: 25px 30px 15px;
+                padding: 15px 30px 15px;
                 background: transparent;
                 border: none;
                 border-bottom: 1px solid #FFFFFF;
@@ -176,7 +187,8 @@
                 color: #F5F0F2;
                 font-size: 28px;
                 font-weight: bold;
-                font-family: Arial, sans-serif;
+                font-family: "ABeeZee", sans-serif;
+                margin: 5px auto;
             }
 
             #note-title::placeholder {
