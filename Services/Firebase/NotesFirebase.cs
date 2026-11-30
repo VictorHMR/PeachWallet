@@ -40,10 +40,11 @@ namespace PeachWallet.Services.Firebase
             return firebaseDataList;
         }
 
-        public async Task AddNoteAsync(NotesDTO note)
+        public async Task<string> AddNoteAsync(NotesDTO note)
         {
             FirebaseClient firebaseClient =
                 new FirebaseClient(FirebaseConfig.DatabaseUrl);
+
             var newNote = new NotasFirebaseDTO
             {
                 id = note.IdNota,
@@ -53,9 +54,12 @@ namespace PeachWallet.Services.Firebase
                 created_at = new DateTimeOffset(note.CreatedAt).ToUnixTimeMilliseconds(),
                 updated_at = new DateTimeOffset(note.UpdatedAt).ToUnixTimeMilliseconds()
             };
-            await firebaseClient
+
+            var result = await firebaseClient
                 .Child("notes")
                 .PostAsync(newNote);
+
+            return result.Key;
         }
 
         public async Task UpdateNoteAsync(NotesDTO note)
@@ -73,6 +77,20 @@ namespace PeachWallet.Services.Firebase
                 .Child("notes")
                 .Child(note.FirebaseId)
                 .PutAsync(newNote);
+        }
+
+        public async Task DeleteNoteAsync(string firebaseId)
+        {
+            if (string.IsNullOrWhiteSpace(firebaseId))
+                throw new ArgumentException("FirebaseId inválido.", nameof(firebaseId));
+
+            FirebaseClient firebaseClient =
+                new FirebaseClient(FirebaseConfig.DatabaseUrl);
+
+            await firebaseClient
+                .Child("notes")
+                .Child(firebaseId)
+                .DeleteAsync();
         }
     }
     class NotasFirebaseDTO

@@ -138,11 +138,12 @@ namespace PeachWallet.Database
             return -1;
         }
 
-        public async Task DeleteAsync<T>(object id) where T : new()
+        public async Task<int> DeleteAsync<T>(object id) where T : new()
         {
             await EnsureInitializedAsync();
             if (_connection is not null)
-                await _connection.DeleteAsync<T>(id);
+                return await _connection.DeleteAsync<T>(id);
+            return 0;
         }
 
         public async Task<List<T>> SelectAsync<T>(Expression<Func<T, bool>> predicate = null) where T : new()

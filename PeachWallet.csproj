@@ -95,6 +95,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <MauiCss Remove="Resources\Raw\wwwroot\css\quill.snow.css" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <None Include="Config\FirebaseConfig.example.cs" />
 	</ItemGroup>
 
@@ -151,6 +155,9 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="View\NotasPages\ListNotesPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="View\NotasPages\NoteEditorPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="View\RelatorioPages\RelatorioAnualPage.xaml">

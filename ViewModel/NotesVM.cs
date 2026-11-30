@@ -4,6 +4,7 @@ using Mopups.Services;
 using PeachWallet.Database;
 using PeachWallet.Database.Models;
 using PeachWallet.Models;
+using PeachWallet.View;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -51,7 +52,7 @@ namespace PeachWallet.ViewModel
             var lstLancamentos = await _connection.SelectPagedAsync<Notes>(
                   pageNumber: _pageNumber,
                   pageSize: _pageSize,
-                  orderBy: x => x.PinnedAt,
+                  orderBy: x => x.UpdatedAt,
                   ascending: false
               );
 
@@ -92,32 +93,33 @@ namespace PeachWallet.ViewModel
                     CreatedAt = nota.CreatedAt,
                     UpdatedAt = nota.UpdatedAt
                 });
-            }
-            else
-            {
+
                 return;
-                //Método deverá criar uma nova nota e em seguida enviar para outra página, ao retornar, se o objeto estiver sem titulo e nem nada escrito, deverá ser deletado
             }
+            await Shell.Current.GoToAsync(nameof(NoteEditorPage));
+
         }
 
         [RelayCommand]
-        public async Task UpdateNoteAsync(NotesDTO? nota = null)
+        public async Task SelectNoteAsync(NotesDTO? nota = null)
         {
-            if (nota != null)
-            {
-                await _connection.UpdateAsync<Notes>(new Notes
-                {
-                    FirebaseId = nota.FirebaseId,
-                    Title = nota.Title,
-                    Document = nota.Document,
-                    Preview = nota.Preview,
-                    PendingSync = true,
-                    UpdatedAt = DateTime.Now
-                });
-            }
-            //Método deverá enviar para outra página, enviando o id do item clicado
+            await Shell.Current.GoToAsync($"{nameof(NoteEditorPage)}?id={nota.IdNota}");
         }
         #endregion
 
+
+        public async Task UpdateNoteAsync(NotesDTO nota = null)
+        {
+            await _connection.UpdateAsync<Notes>(new Notes
+            {
+                Id = nota.IdNota,
+                FirebaseId = nota.FirebaseId,
+                Title = nota.Title,
+                Document = nota.Document,
+                Preview = nota.Preview,
+                PendingSync = nota.PendingSync,
+                UpdatedAt = DateTime.Now
+            });
+        }
     }
 }

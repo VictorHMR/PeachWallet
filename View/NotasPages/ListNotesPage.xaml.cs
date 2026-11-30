@@ -25,33 +25,85 @@ public partial class ListNotesPage : ContentPage
 
     public async Task OnSyncNotesClicked()
     {
-        var notasFirebase = await _firebaseService.GetNotesFromFirebaseAsync();
-        if (_viewModel.Notas.Count() <= 0)
+        try
         {
-            notasFirebase.ForEach(async nota =>
-            {
-                await _viewModel.AddNoteAsync(nota);
-            });
+            var notasFirebase = await _firebaseService.GetNotesFromFirebaseAsync();
 
-            await _viewModel.ReloadNotesAsync();
-        }
-        else if (_viewModel.Notas.Any(x => x.PendingSync))
-        {
-            var NotasAAtualizar = _viewModel.Notas.Where(x => x.PendingSync).ToList();
-            foreach (var nota in NotasAAtualizar)
+            // 1. Envia notas locais que ainda não possuem FirebaseId
+            foreach (var nota in _viewModel.Notas.ToList())
             {
-                if (!string.IsNullOrEmpty(nota.FirebaseId) || notasFirebase.Any(x => x.FirebaseId == nota.FirebaseId))
+                if (string.IsNullOrWhiteSpace(nota.FirebaseId))
+                {
+                    nota.FirebaseId = await _firebaseService.AddNoteAsync(nota);
+                    nota.PendingSync = false;
+
+                    await _viewModel.UpdateNoteAsync(nota);
+                }
+            }
+
+            // Atualiza a lista de notas do Firebase após os envios
+            notasFirebase = await _firebaseService.GetNotesFromFirebaseAsync();
+
+            // 2. Compara notas que existem nos dois bancos
+            foreach (var nota in _viewModel.Notas.ToList())
+            {
+                var notaFirebase = notasFirebase.FirstOrDefault(
+                    x => x.FirebaseId == nota.FirebaseId
+                );
+
+                // Caso o registro local tenha um FirebaseId,
+                // mas não exista mais no Firebase, envia novamente.
+                if (notaFirebase == null)
+                {
+                    nota.FirebaseId = await _firebaseService.AddNoteAsync(nota);
+                    nota.PendingSync = false;
+
+                    await _viewModel.UpdateNoteAsync(nota);
+                    continue;
+                }
+
+                // A versão local é mais recente
+                if (nota.UpdatedAt > notaFirebase.UpdatedAt)
                 {
                     await _firebaseService.UpdateNoteAsync(nota);
                 }
-                else
+                // A versão do Firebase é mais recente
+                else if (notaFirebase.UpdatedAt > nota.UpdatedAt)
                 {
-                    await _firebaseService.AddNoteAsync(nota);
+                    nota.Title = notaFirebase.Title;
+                    nota.Document = notaFirebase.Document;
+                    nota.Preview = notaFirebase.Preview;
+                    nota.CreatedAt = notaFirebase.CreatedAt;
+                    nota.UpdatedAt = notaFirebase.UpdatedAt;
                 }
+
                 nota.PendingSync = false;
+
                 await _viewModel.UpdateNoteAsync(nota);
             }
+
+            // 3. Baixa notas que existem no Firebase, mas não localmente
+            foreach (var notaFirebase in notasFirebase)
+            {
+                bool existeLocalmente = _viewModel.Notas.Any(
+                    x => x.FirebaseId == notaFirebase.FirebaseId
+                );
+
+                if (!existeLocalmente)
+                {
+                    await _viewModel.AddNoteAsync(notaFirebase);
+                }
+            }
+
             await _viewModel.ReloadNotesAsync();
+
+            await DisplayAlert("Sucesso", "Notas sincronizadas com sucesso!", "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Erro", $"Não foi possível sincronizar as notas: {ex.Message}", "OK");
         }
     }
+
+
 }

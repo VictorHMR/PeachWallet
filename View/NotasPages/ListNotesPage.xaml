@@ -39,7 +39,11 @@
 
                         <Grid RowDefinitions="Auto,*,Auto"
                               RowSpacing="8">
-
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer 
+                                    Command="{Binding BindingContext.SelectNoteCommand, Source={x:Reference Root}}"
+                                    CommandParameter="{Binding .}" />
+                            </Grid.GestureRecognizers>
                             <Label
                                 Grid.Row="0"
                                 Text="{Binding Title}"

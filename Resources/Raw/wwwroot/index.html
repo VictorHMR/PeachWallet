@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <link rel="stylesheet" href="css/quill.snow.css">
+
+    <title>PeachWallet Editor</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #715D66;
+            font-family: Arial, sans-serif;
+        }
+
+        #editor-container {
+            position: absolute;
+            top: 0;
+            bottom: 90px;
+            left: 0;
+            right: 0;
+            overflow-y: auto;
+        }
+
+        #editor {
+            border: none;
+            color: #F5F0F2;
+            font-size: 19px;
+        }
+
+        .ql-editor {
+            padding: 20px;
+            min-height: 100%;
+            line-height: 1.45;
+        }
+
+            .ql-editor.ql-blank::before {
+                color: #D8CDD1;
+                font-style: normal;
+            }
+
+            .ql-editor h1 {
+                font-size: 28px;
+            }
+
+            .ql-editor h2 {
+                font-size: 23px;
+            }
+
+            .ql-editor ul[data-checked="true"],
+            .ql-editor ul[data-checked="false"] {
+                color: #F5F0F2;
+            }
+            /* Marcadores das listas comuns */
+            .ql-editor ul,
+            .ql-editor ol {
+                color: #F5F0F2;
+                padding-left: 0.3em !important
+            }
+            /* Texto das listas permanece branco */
+            /* Texto de todas as listas */
+            /* Texto das listas sempre branco */
+            .ql-editor li {
+                color: #F5F0F2;
+            }
+
+                /* Checkboxes: mesmas dimensões e espaçamento */
+                .ql-editor li[data-list="unchecked"] > .ql-ui::before,
+                .ql-editor li[data-list="checked"] > .ql-ui::before {
+                    display: inline-block !important;
+                    width: 17px !important;
+                    height: 17px !important;
+                    line-height: 15px !important;
+                    margin-right: 0.3em !important;
+                    text-align: center !important;
+                    vertical-align: middle;
+                    box-sizing: border-box;
+                    font-size: 14px !important;
+                }
+
+                /* Desmarcado */
+                .ql-editor li[data-list="unchecked"] > .ql-ui::before {
+                    content: "" !important;
+                    background: #171516;
+                    border: 1px solid #A99BA1;
+                    border-radius: 2px;
+                }
+
+                /* Marcado */
+                .ql-editor li[data-list="checked"] > .ql-ui::before {
+                    content: "✓" !important;
+                    background: #E9BFD2;
+                    color: #000000 !important;
+                    border: 1px solid #E9BFD2;
+                    border-radius: 2px;
+                    font-weight: bold;
+                }
+
+                /* Listas numeradas e com pontos continuam brancas */
+                .ql-editor li:not([data-list="checked"]):not([data-list="unchecked"])::before {
+                    color: #F5F0F2 !important;
+                }
+
+        #tollbar-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 15px;
+            background: #262324;
+            border: none;
+        }
+
+        #toolbar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            border: none;
+            background-color: black;
+        }
+
+            #toolbar button {
+                width: 42px;
+                height: 45px;
+                padding: 8px;
+            }
+
+            #toolbar .ql-stroke {
+                stroke: #FFFFFF;
+            }
+
+            #toolbar .ql-fill {
+                fill: #FFFFFF;
+            }
+
+            #toolbar .ql-picker {
+                color: #FFFFFF;
+            }
+
+            #toolbar .ql-picker-options {
+                background: #262324;
+            }
+
+            #toolbar .ql-active .ql-stroke {
+                stroke: #E9BFD2;
+            }
+
+            #toolbar .ql-active .ql-fill {
+                fill: #E9BFD2;
+            }
+            #note-title {
+                width: 100%;
+                padding: 25px 30px 15px;
+                background: transparent;
+                border: none;
+                border-bottom: 1px solid #FFFFFF;
+                outline: none;
+                color: #F5F0F2;
+                font-size: 28px;
+                font-weight: bold;
+                font-family: Arial, sans-serif;
+            }
+
+            #note-title::placeholder {
+                color: #D8CDD1;
+                opacity: 1;
+            }
+    </style>
+</head>
+
+<body>
+
+    <div id="editor-container">
+
+        <input type="text"
+               id="note-title"
+               placeholder="Título da nota"
+               autocomplete="off">
+
+        <div id="editor"></div>
+
+    </div>
+
+    <div id="tollbar-container">
+        <div id="toolbar">
+
+            <button class="ql-bold"></button>
+
+            <button class="ql-italic"></button>
+
+            <button class="ql-clean"></button>
+
+            <button class="ql-list" value="ordered"></button>
+
+            <button class="ql-list" value="bullet"></button>
+
+            <button class="ql-list" value="check"></button>
+
+            <button class="ql-link"></button>
+
+        </div>
+    </div>
+
+    <script src="js/quill.js"></script>
+
+    <script>
+        const titleInput = document.getElementById('note-title');
+
+        const quill = new Quill('#editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: '#toolbar'
+            },
+            placeholder: 'Comece a escrever...'
+        });
+        function getText() {
+            return quill.getText();
+        }
+
+        // Recupera o documento Delta
+        function getDocument() {
+            return quill.getContents();
+        }
+
+        // Carrega um documento Delta
+
+        function setDocumentBase64(encoded) {
+            try {
+                const binary = atob(encoded);
+                const bytes = Uint8Array.from(
+                    binary,
+                    character => character.charCodeAt(0)
+                );
+
+                const json = new TextDecoder('utf-8').decode(bytes);
+                const delta = JSON.parse(json);
+
+                if (!delta || !Array.isArray(delta.ops)) {
+                    throw new Error("Estrutura Delta inválida.");
+                }
+
+                quill.setContents(delta);
+
+                return "OK";
+            }
+            catch (error) {
+                console.error("Erro ao carregar documento:", error);
+                return "ERRO: " + error.message;
+            }
+        }
+
+
+        // Recupera o t�tulo
+        function getTitle() {
+            return titleInput.value;
+        }
+
+        // Define o t�tulo
+        function setTitle(title) {
+            titleInput.value = title;
+        }
+    </script>
+
+</body>
+</html>

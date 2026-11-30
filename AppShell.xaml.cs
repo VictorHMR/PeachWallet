@@ -5,26 +5,42 @@ namespace PeachWallet
 {
     public partial class AppShell : Shell
     {
+        public List<Page> lstPagesConfig = [];
         public AppShell()
         {
             InitializeComponent();
             Routing.RegisterRoute("configuracoes",typeof(ConfigsPage));
+            Routing.RegisterRoute(nameof(NoteEditorPage), typeof(NoteEditorPage)
+);
             Navigated += OnShellNavigated;
 
         }
         private void OnShellNavigated(object sender, ShellNavigatedEventArgs e)
         {
-            bool isNotesPage = CurrentPage is ListNotesPage;
 
-            ActionToolbarItem.IconImageSource = new FontImageSource
+            if(CurrentPage is ListNotesPage)
             {
-                FontFamily = "FASolid",
-                Glyph = isNotesPage
-                    ? Solid.ArrowRotateLeft
-                    : Solid.Gear,
-                Color = Colors.White,
-                Size = 22
-            };
+                ActionToolbarItem.IconImageSource = new FontImageSource
+                {
+                    FontFamily = "FASolid",
+                    Glyph = Solid.ArrowRotateLeft,
+                    Color = Colors.White,
+                    Size = 22
+                };
+            }
+            else
+            {
+                ActionToolbarItem.IconImageSource = new FontImageSource
+                {
+                    FontFamily = "FASolid",
+                    Glyph = Solid.Gear,
+                    Color = Colors.White,
+                    Size = 22
+                };
+                
+            }
+
+            
         }
 
         private async void OnActionClicked(object sender, EventArgs e)

@@ -25,6 +25,7 @@
     <Shell.ToolbarItems>
         <ToolbarItem
             x:Name="ActionToolbarItem"
+            x:FieldModifier="public"
             Order="Primary"
             Priority="0"
             Clicked="OnActionClicked">
