@@ -63,7 +63,7 @@ public partial class ListNotesPage : ContentPage
                 }
 
                 // A versão local é mais recente
-                if (nota.UpdatedAt > notaFirebase.UpdatedAt)
+                if (nota.UpdatedAt > notaFirebase.UpdatedAt && nota.PendingSync)
                 {
                     await _firebaseService.UpdateNoteAsync(nota);
                 }
@@ -75,11 +75,11 @@ public partial class ListNotesPage : ContentPage
                     nota.Preview = notaFirebase.Preview;
                     nota.CreatedAt = notaFirebase.CreatedAt;
                     nota.UpdatedAt = notaFirebase.UpdatedAt;
+                    nota.PendingSync = false;
+
+                    await _viewModel.UpdateNoteAsync(nota);
                 }
 
-                nota.PendingSync = false;
-
-                await _viewModel.UpdateNoteAsync(nota);
             }
 
             // 3. Baixa notas que existem no Firebase, mas não localmente
