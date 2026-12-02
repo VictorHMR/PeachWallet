@@ -22,7 +22,8 @@
         <WebView
             x:Name="EditorWebView"
             Source="wwwroot/index.html"
-            Navigated="OnEditorNavigated" />
+            Navigated="OnEditorNavigated" 
+            Navigating="OnEditorNavigating" />
     </Grid>
 
 </ContentPage>

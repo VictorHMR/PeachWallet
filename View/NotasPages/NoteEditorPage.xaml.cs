@@ -441,4 +441,18 @@ public partial class NoteEditorPage : ContentPage, IQueryAttributable
             );
         }
     }
+
+    private async void OnEditorNavigating(object sender, WebNavigatingEventArgs e)
+    {
+        if (!Uri.TryCreate(e.Url, UriKind.Absolute, out var uri))
+            return;
+
+        if (uri.Scheme == Uri.UriSchemeHttp ||
+            uri.Scheme == Uri.UriSchemeHttps)
+        {
+            e.Cancel = true;
+
+            await Launcher.OpenAsync(uri);
+        }
+    }
 }

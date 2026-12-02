@@ -57,7 +57,11 @@
             min-height: 100%;
             line-height: 1.45;
         }
-
+            .ql-editor a {
+                color: #8CCBFF !important;
+                text-decoration: underline;
+                cursor: pointer;
+            }
             .ql-editor.ql-blank::before {
                 color: #D8CDD1;
                 font-style: normal;
@@ -244,6 +248,74 @@
             },
             placeholder: 'Comece a escrever...'
         });
+
+        // Permite abrir links ao tocar neles
+        quill.root.addEventListener('click', function (event) {
+            const link = event.target.closest('a');
+
+            if (!link) return;
+
+            event.preventDefault();
+
+            const url = link.getAttribute('href');
+
+            if (url) {
+                window.location.href = url;
+            }
+        });
+        let linkDetectionTimer = null;
+
+        quill.on('text-change', function (delta, oldDelta, source) {
+            if (source !== 'user') return;
+
+            clearTimeout(linkDetectionTimer);
+
+            linkDetectionTimer = setTimeout(() => {
+                detectLinks();
+            }, 800);
+        });
+
+        function detectLinks() {
+            const text = quill.getText();
+
+            const urlRegex =
+                /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<]+|(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/[^\s<]*)?|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi;
+
+            let match;
+            const links = [];
+
+            while ((match = urlRegex.exec(text)) !== null) {
+                let url = match[0].replace(/[.,!?;:)]+$/, '');
+
+                const index = match.index;
+                const length = url.length;
+
+                const format = quill.getFormat(index, length);
+
+                if (!format.link) {
+                    let href = url;
+
+                    if (url.includes('@') && !url.includes('://')) {
+                        href = 'mailto:' + url;
+                    } else if (!/^(https?:\/\/|ftp:\/\/)/i.test(url)) {
+                        href = 'https://' + url;
+                    }
+
+                    links.push({ index, length, href });
+                }
+            }
+
+            links.forEach(link => {
+                quill.formatText(
+                    link.index,
+                    link.length,
+                    'link',
+                    link.href,
+                    'silent'
+                );
+            });
+        }
+
         function getText() {
             return quill.getText();
         }
