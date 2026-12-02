@@ -108,7 +108,7 @@ namespace PeachWallet.ViewModel
         #endregion
 
 
-        public async Task UpdateNoteAsync(NotesDTO nota = null)
+        public async Task UpdateNoteAsync(NotesDTO nota = null, bool keepUpdated = false)
         {
             await _connection.UpdateAsync<Notes>(new Notes
             {
@@ -118,7 +118,7 @@ namespace PeachWallet.ViewModel
                 Document = nota.Document,
                 Preview = nota.Preview,
                 PendingSync = nota.PendingSync,
-                UpdatedAt = DateTime.Now
+                UpdatedAt = !keepUpdated ? DateTime.Now : nota.UpdatedAt
             });
         }
     }

@@ -21,6 +21,7 @@
         * {
             box-sizing: border-box;
         }
+
         html,
         body,
         #editor,
@@ -57,11 +58,13 @@
             min-height: 100%;
             line-height: 1.45;
         }
+
             .ql-editor a {
                 color: #8CCBFF !important;
                 text-decoration: underline;
                 cursor: pointer;
             }
+
             .ql-editor.ql-blank::before {
                 color: #D8CDD1;
                 font-style: normal;
@@ -150,7 +153,7 @@
             justify-content: space-around;
             border: none;
             background-color: black;
-            margin:0 auto;
+            margin: 0 auto;
         }
 
             #toolbar button {
@@ -182,27 +185,132 @@
             #toolbar .ql-active .ql-fill {
                 fill: #E9BFD2;
             }
-            #note-title {
-                width: 100%;
-                padding: 15px 30px 15px;
-                background: transparent;
-                border: none;
-                border-bottom: 1px solid #FFFFFF;
-                outline: none;
-                color: #F5F0F2;
-                font-size: 23px;
-                font-weight: bold;
-                font-family: "ABeeZee", sans-serif;
-                margin: 5px auto;
-            }
+
+        #note-title {
+            width: 100%;
+            padding: 15px 30px 15px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #FFFFFF;
+            outline: none;
+            color: #F5F0F2;
+            font-size: 23px;
+            font-weight: bold;
+            font-family: "ABeeZee", sans-serif;
+            margin: 5px auto;
+        }
 
             #note-title::placeholder {
                 color: #D8CDD1;
                 opacity: 1;
             }
+
+        /* ========================================
+   MODAL DE INSERÇÃO DE LINKS
+======================================== */
+
+        .link-dialog {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.65);
+        }
+
+            .link-dialog.active {
+                display: flex;
+            }
+
+        .link-dialog-content {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            background: #302a2d;
+            border: 1px solid #594b52;
+            border-radius: 12px;
+            color: #F5F0F2;
+        }
+
+            .link-dialog-content h3 {
+                margin: 0 0 18px;
+                font-size: 20px;
+                font-weight: normal;
+            }
+
+        #link-url {
+            display: block;
+            width: 100%;
+            min-height: 45px;
+            padding: 10px 12px;
+            border: 1px solid #8b7780;
+            border-radius: 6px;
+            outline: none;
+            background: #443b40;
+            color: #FFFFFF;
+            font-family: "ABeeZee", sans-serif;
+            font-size: 16px;
+        }
+
+            #link-url:focus {
+                border-color: #E9BFD2;
+            }
+
+            #link-url::placeholder {
+                color: #B9AAB1;
+            }
+
+        .link-dialog-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+            .link-dialog-buttons button {
+                min-height: 40px;
+                padding: 8px 16px;
+                border: none;
+                border-radius: 6px;
+                font-family: "ABeeZee", sans-serif;
+                font-size: 14px;
+            }
+
+        #link-cancel {
+            background: #51464C;
+            color: #FFFFFF;
+        }
+
+        #link-confirm {
+            background: #E9BFD2;
+            color: #262324;
+        }
+        #link-text {
+            display: block;
+            width: 100%;
+            min-height: 45px;
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            border: 1px solid #8b7780;
+            border-radius: 6px;
+            outline: none;
+            background: #443b40;
+            color: #FFFFFF;
+            font-family: "ABeeZee", sans-serif;
+            font-size: 16px;
+        }
+
+            #link-text:focus {
+                border-color: #E9BFD2;
+            }
+
+            #link-text::placeholder {
+                color: #B9AAB1;
+            }
     </style>
 </head>
-
 <body>
 
     <div id="editor-container">
@@ -235,7 +343,35 @@
 
         </div>
     </div>
+    <div id="link-dialog" class="link-dialog">
+        <div class="link-dialog-content">
 
+            <h3>Inserir link</h3>
+
+            <input type="text"
+                   id="link-text"
+                   placeholder="Texto que será exibido"
+                   autocomplete="off" />
+
+            <input type="url"
+                   id="link-url"
+                   placeholder="https://exemplo.com"
+                   autocomplete="url"
+                   autocapitalize="off"
+                   spellcheck="false" />
+
+            <div class="link-dialog-buttons">
+                <button type="button" id="link-cancel">
+                    Cancelar
+                </button>
+
+                <button type="button" id="link-confirm">
+                    Inserir
+                </button>
+            </div>
+
+        </div>
+    </div>
     <script src="js/quill.js"></script>
 
     <script>
@@ -362,6 +498,140 @@
         function setTitle(title) {
             titleInput.value = title;
         }
+
+        // ========================================
+        // JANELA DE INSERÇÃO DE LINKS
+        // ========================================
+
+        let savedLinkRange = null;
+
+        const linkDialog = document.getElementById('link-dialog');
+        const linkInput = document.getElementById('link-url');
+        const linkTextInput = document.getElementById('link-text');
+
+        const toolbar = quill.getModule('toolbar');
+
+        // Preserva a seleção
+        quill.on('selection-change', function (range) {
+            if (range) {
+                savedLinkRange = {
+                    index: range.index,
+                    length: range.length
+                };
+            }
+        });
+
+        // Botão de link
+        toolbar.addHandler('link', function (value) {
+
+            if (value === false) {
+                const range = quill.getSelection() || savedLinkRange;
+
+                if (range) {
+                    quill.setSelection(range);
+                    quill.format('link', false);
+                }
+
+                return;
+            }
+
+            const currentRange = quill.getSelection();
+
+            if (currentRange) {
+                savedLinkRange = {
+                    index: currentRange.index,
+                    length: currentRange.length
+                };
+            }
+
+            if (!savedLinkRange) {
+                savedLinkRange = {
+                    index: quill.getLength() - 1,
+                    length: 0
+                };
+            }
+
+            // Se houver texto selecionado, utiliza como texto inicial
+            const selectedText = savedLinkRange.length > 0
+                ? quill.getText(
+                    savedLinkRange.index,
+                    savedLinkRange.length
+                )
+                : '';
+
+            linkTextInput.value = selectedText;
+            linkInput.value = '';
+
+            linkDialog.classList.add('active');
+
+            linkTextInput.focus();
+        });
+
+        // Cancelar
+        document.getElementById('link-cancel')
+            .addEventListener('click', function () {
+
+                linkDialog.classList.remove('active');
+                savedLinkRange = null;
+            });
+
+        // Inserir
+        document.getElementById('link-confirm')
+            .addEventListener('click', function () {
+
+                const text = linkTextInput.value.trim();
+                let url = linkInput.value.trim();
+
+                if (!text || !url || !savedLinkRange) {
+                    return;
+                }
+
+                let href = url;
+
+                if (url.includes('@') && !url.includes('://')) {
+                    href = 'mailto:' + url;
+                }
+                else if (!/^(https?:\/\/|ftp:\/\/|mailto:)/i.test(url)) {
+                    href = 'https://' + url;
+                }
+
+                const range = savedLinkRange;
+
+                // Substitui o texto selecionado ou insere um novo
+                quill.deleteText(
+                    range.index,
+                    range.length,
+                    'user'
+                );
+
+                quill.insertText(
+                    range.index,
+                    text,
+                    { link: href },
+                    'user'
+                );
+
+                linkDialog.classList.remove('active');
+
+                savedLinkRange = null;
+            });
+
+        // Enter confirma
+        linkInput.addEventListener('keydown', handleLinkEnter);
+        linkTextInput.addEventListener('keydown', handleLinkEnter);
+
+        function handleLinkEnter(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                document.getElementById('link-confirm').click();
+            }
+
+            if (event.key === 'Escape') {
+                linkDialog.classList.remove('active');
+                savedLinkRange = null;
+            }
+        }
+
     </script>
 
 </body>

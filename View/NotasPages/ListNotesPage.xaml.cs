@@ -37,7 +37,7 @@ public partial class ListNotesPage : ContentPage
                     nota.FirebaseId = await _firebaseService.AddNoteAsync(nota);
                     nota.PendingSync = false;
 
-                    await _viewModel.UpdateNoteAsync(nota);
+                    await _viewModel.UpdateNoteAsync(nota, true);
                 }
             }
 
